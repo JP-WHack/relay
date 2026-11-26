@@ -1,124 +1,60 @@
-<div align="center">
-
 # relay
 
-**セルフホスト型ファイル共有サーバー — リンク一つで、まとめて渡す**
+> Self-hosted file sharing — one link, everything at once.
 
-![PHP](https://img.shields.io/badge/PHP-8.0+-777BB4?style=for-the-badge&logo=php&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Storage](https://img.shields.io/badge/Storage-File_based-2D3748?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge)
+`PHP 8`&nbsp;&nbsp;`No database`&nbsp;&nbsp;`MIT`
 
-</div>
+───────────────
 
----
+## Overview
 
-## 📖 概要
+レンタルサーバーや VPS に置くだけで動く、軽量なファイル共有アプリケーション。ファイルをアップロードすると固有の共有リンクが発行され、受け取る相手はそのリンクから一括でダウンロードできる。データベースは不要で、保存はすべてファイルシステム上で完結する。
 
-relay は、レンタルサーバーや VPS に置くだけで動く、軽量なファイル共有アプリケーションです。ファイルをアップロードすると固有の共有リンクが発行され、受け取る相手はそのリンクから一括ダウンロードできます。データベースは不要で、保存はすべてファイルシステム上で完結します。
+## Features
 
----
+- 複数ファイルを 1 つのスペースにまとめ、短いリンクで配布
+- チャンク分割アップロード（既定で 1 ファイル最大 2GB）
+- 有効期限は 1 / 3 / 7 / 30 日、期限切れは自動削除
+- ZIP による一括ダウンロード
+- HMAC 署名と Cookie による閲覧ロック
+- 総当たり対策付きの削除パスワード
+- 共有リンク用 OG 画像の自動生成
 
-## ✨ 主な機能
+## Requirements
 
-* **まとめて共有** — 複数ファイルを 1 つの共有スペースにまとめ、短いリンクで配布
-* **分割アップロード** — 大きなファイルをチャンク分割して安定的に転送（既定で 1 ファイル最大 2GB）
-* **有効期限** — 1 / 3 / 7 / 30 日から選択し、期限切れは自動で削除
-* **ZIP 一括ダウンロード** — 共有内のファイルをまとめてダウンロード
-* **閲覧パスワード** — HMAC 署名と Cookie による閲覧ロック
-* **削除パスワード** — 総当たり対策付きの削除保護
-* **OG 画像の自動生成** — 共有リンクの SNS プレビュー
-* **テーマ対応** — CSS トークン設計による配色の切り替え
+- PHP 8.0 以上
+- Apache（`.htaccess` 対応）または同等の Web サーバー
+- `data/` への書き込み権限
 
----
-
-## 🛠️ 技術仕様
-
-| 項目 | 詳細 |
-|------|------|
-| 言語 | PHP 8.0 以上 |
-| フロントエンド | Vanilla JavaScript / CSS カスタムプロパティ |
-| データ保存 | ファイルベース（データベース不要） |
-| 署名 | HMAC-SHA256 |
-| 既定の上限 | 1 ファイル 2GB / 1 共有 300 ファイル / 全体 30GB |
-| 依存ライブラリ | なし |
-
----
-
-## 📋 必要環境
-
-* PHP 8.0 以上
-* Apache（`.htaccess` 対応）または同等の Web サーバー
-* `data/` ディレクトリへの書き込み権限
-
----
-
-## 🚀 セットアップ
-
-1. リポジトリを公開ディレクトリに配置:
+## Setup
 
 ```bash
 git clone https://github.com/JP-WHack/relay.git
+chmod -R 755 relay/data
 ```
 
-2. `data/` に書き込み権限を付与:
+公開ディレクトリに配置し、必要に応じて `inc/config.php` を編集してブラウザで開く。
 
-```bash
-chmod -R 755 data
-```
+## Configuration
 
-3. 必要に応じて `inc/config.php` を編集し、ブラウザでアクセスします。
-
----
-
-## ⚙️ 設定
-
-主な設定は `inc/config.php` にまとまっています。
+主な設定は `inc/config.php` にまとまっている。
 
 | キー | 内容 |
 |------|------|
-| `site_name` | サイト名（ロゴ表示） |
+| `site_name` | サイト名 |
 | `data_dir` | 保存先（Web から直接見えない場所を推奨） |
-| `max_file` | 1 ファイルの上限バイト数 |
-| `max_files` | 1 共有あたりのファイル数 |
-| `max_total` | サーバー全体の使用上限 |
-| `expire_days` | 選択できる保存期間（日） |
+| `max_file` / `max_files` / `max_total` | 各種上限 |
+| `expire_days` | 選択できる保存期間 |
 | `base_url` | 公開 URL（空なら自動判定） |
 
----
+## Security
 
-## 📁 ディレクトリ構成
+保存先 `data/` は Web から直接参照できない場所への配置を推奨する。署名用の `data/secret.key` は初回に自動生成され、公開対象には含まれない。
 
-```
-relay/
-├── index.php          エントリポイント
-├── api.php            アップロード・操作 API
-├── upload.php         アップロード処理
-├── zip.php            ZIP 生成
-├── og.php             OG 画像生成
-├── inc/               設定・共通関数・レイアウト
-├── views/             各画面テンプレート
-├── assets/            CSS / JS / フォント
-└── data/              保存領域（.gitignore 対象）
-```
+## License
 
----
+MIT License — 誰でも自由に利用・改変・再配布できる。詳細は [LICENSE](LICENSE) を参照。
 
-## 🔒 セキュリティ
+───────────────
 
-* 保存先 `data/` は Web から直接参照できない場所への配置を推奨します
-* 署名用の `data/secret.key` は初回に自動生成され、公開対象外です
-* 閲覧ロック・削除パスワードには総当たり対策が入っています
-
----
-
-## 📄 ライセンス
-
-MIT License
-
----
-
-<div align="center">
-  <sub><i>リンク一つで、まとめて渡す。</i></sub><br>
-  <sub>© 2026 <a href="https://github.com/JP-WHack">JP-WHack</a></sub>
-</div>
+<sub>MIT License · JP-WHack</sub>
