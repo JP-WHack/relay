@@ -1,0 +1,11 @@
+.DS_Store
+data/secret.key
+data/*.cache.json
+data/drops/*
+data/locks/*
+data/og/*
+!data/.htaccess
+!data/index.html
+!data/drops/.gitkeep
+!data/locks/.gitkeep
+!data/og/.gitkeep
