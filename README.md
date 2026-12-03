@@ -1,6 +1,6 @@
 # relay
 
-> Self-hosted file sharing — one link, everything at once.
+> Self-hosted file sharing — many files, one link, no database.
 
 `PHP 8`&nbsp;&nbsp;`No database`&nbsp;&nbsp;`MIT`
 
